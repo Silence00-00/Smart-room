@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Room Dashboard</title>
+
+<style>
+
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0f172a;
+  color:white;
+}
+
+.container{
+  max-width:800px;
+  margin:auto;
+  padding:20px;
+}
+
+h1{
+  text-align:center;
+  color:#38bdf8;
+}
+
+.card{
+  background:#1e293b;
+  padding:20px;
+  border-radius:15px;
+  margin-top:15px;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:10px;
+  background:#38bdf8;
+  color:white;
+  cursor:pointer;
+  font-size:16px;
+}
+
+button:hover{
+  background:#0ea5e9;
+}
+
+.status{
+  font-size:18px;
+  margin:10px 0;
+}
+
+.on{color:#22c55e;}
+.off{color:#ef4444;}
+
+.row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>SMART ROOM</h1>
+
+<!-- MODE -->
+<div class="card">
+  <button onclick="setMode('auto')">AUTO MODE</button>
+  <button onclick="setMode('manual')">MANUAL MODE</button>
+</div>
+
+<!-- DEVICES -->
+<div class="card">
+
+<div class="row">
+
+  <div>
+    <div id="r1" class="status">Device 1</div>
+    <button onclick="toggle('r1')">TOGGLE</button>
+  </div>
+
+  <div>
+    <div id="r2" class="status">Device 2</div>
+    <button onclick="toggle('r2')">TOGGLE</button>
+  </div>
+
+  <div>
+    <div id="r3" class="status">Device 3</div>
+    <button onclick="toggle('r3')">TOGGLE</button>
+  </div>
+
+  <div>
+    <div id="r4" class="status">Device 4</div>
+    <button onclick="toggle('r4')">TOGGLE</button>
+  </div>
+
+</div>
+
+</div>
+
+<!-- MOTION -->
+<div class="card">
+  <div id="motion">Motion: --</div>
+</div>
+
+</div>
+
+<script>
+
+const ESP = "http://192.168.1.50"; // 👈 حط IP بتاع ESP32 هنا
+
+// ===== TOGGLE RELAYS =====
+function toggle(r){
+  fetch(`${ESP}/${r}`);
+}
+
+// ===== MODE =====
+function setMode(m){
+  fetch(`${ESP}/mode?mode=${m}`);
+}
+
+// ===== UPDATE DATA =====
+function update(){
+
+  fetch(`${ESP}/status`)
+  .then(res => res.json())
+  .then(data => {
+
+    document.getElementById("r1").innerText = data.r1 ? "Device 1 ON":"Device 1 OFF";
+    document.getElementById("r2").innerText = data.r2 ? "Device 2 ON":"Device 2 OFF";
+    document.getElementById("r3").innerText = data.r3 ? "Device 3 ON":"Device 3 OFF";
+    document.getElementById("r4").innerText = data.r4 ? "Device 4 ON":"Device 4 OFF";
+
+    document.getElementById("motion").innerText =
+      "Motion: " + (data.motion ? "YES":"NO");
+
+  })
+  .catch(err=>{
+    console.log("ERROR:", err);
+  });
+
+}
+
+// كل ثانية تحديث
+setInterval(update,1000);
+
+</script>
+
+</body>
+</html>
